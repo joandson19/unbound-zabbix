@@ -1,0 +1,1310 @@
+zabbix_export:
+  version: '6.0'
+  date: '2026-11-27T20:43:58Z'
+  groups:
+  - uuid: cef9eede6030487281355acf8d362bb9
+    name: DNS
+  templates:
+  - uuid: 19fe8e838e154ad3ac089ce81ab43034
+    template: Template Unbound-DNS
+    name: Template Unbound-DNS
+    groups:
+    - name: DNS
+    items:
+    - uuid: db48ae4623734cd09085258d8a7cee4f
+      key: cache_stats
+      name: Cache hit ratio acumulado (legado inteiro)
+      type: DEPENDENT
+      delay: '0'
+      value_type: UNSIGNED
+      units: '%'
+      history: 30d
+      trends: '0'
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=JSON.parse(value); var q=s["total.num.queries"]; if(q<=0) throw "Sem consultas"; return Math.floor(100*s["total.num.cachehits"]/q);
+        error_handler: DISCARD_VALUE
+    - uuid: 1788179c19684547a183450f9018a9d6
+      key: count_dominios_rpz
+      name: Registros CNAME de bloqueio RPZ
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.rpz
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["count"]
+    - uuid: 1caecab362c04a488dce989e250bbb04
+      key: unbound[num.rpz.action.rpz-nxdomain]
+      name: RPZ NXDOMAIN (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.rpz.action.rpz-nxdomain"]
+    - uuid: 787e536311fb43798b5762562c912587
+      key: unbound[total.num.cachehits]
+      name: Cache hits (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.cachehits"]
+    - uuid: 085c427efe194645906f757d3125ae34
+      key: unbound[total.num.cachemiss]
+      name: Cache misses (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.cachemiss"]
+    - uuid: 4b3d558cd4d14b619f540e0383b52bf8
+      key: unbound[total.num.prefetch]
+      name: Prefetch (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.prefetch"]
+    - uuid: 381e9d20fc2c44febfe54fc6cc971b56
+      key: unbound[total.num.queries]
+      name: Consultas recebidas (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.queries"]
+    - uuid: 64e79f898876473fb2ac5ce6d7100bb2
+      name: timeouts de upstream
+      key: unbound[total.num.querytimeouts]
+      delay: 5m
+      status: DISABLED
+      description: 'Legado: chave ausente no Unbound 1.26.2; preservada apenas para historico.'
+    - uuid: 5238a388e7d74c039c8829bc0f7cc639
+      name: respostas enviadas
+      key: unbound[total.num.replies]
+      delay: 5m
+      status: DISABLED
+      description: 'Legado: chave ausente no Unbound 1.26.2; preservada apenas para historico.'
+    - uuid: 3235a387483548d58345395984e43c8e
+      key: unbound.v2.stats
+      name: 'Unbound: estatisticas JSON'
+      delay: 1m
+      value_type: TEXT
+      history: 1d
+      trends: '0'
+    - uuid: cd764263407e444e89fffd8234ef6d30
+      key: unbound.v2.rpz
+      name: 'RPZ: metadados JSON'
+      delay: 5m
+      value_type: TEXT
+      history: 1d
+      trends: '0'
+    - uuid: 9b951a3935cd43bba89cccff1f2abbf6
+      key: unbound.v2.ntp
+      name: 'NTP: estado JSON'
+      delay: 1m
+      value_type: TEXT
+      history: 1d
+      trends: '0'
+    - uuid: 4c5d854f478d494b9d555d7d0a0d68a1
+      key: unbound.rate[total.num.queries]
+      name: Consultas recebidas/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.queries"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 9dbfb1d420174e528ca0e7e2142e1c70
+      key: unbound.rate[total.num.cachehits]
+      name: Cache hits/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.cachehits"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 754067fdd5bf4e2680dab6556c4d799e
+      key: unbound.rate[total.num.cachemiss]
+      name: Cache misses/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.cachemiss"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 7db84ae1e8ed4c7dac40837192391f68
+      key: unbound.rate[total.num.prefetch]
+      name: Prefetch/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.prefetch"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 81bc141e8af54144a2984b5be3e3c0be
+      key: unbound.rate[num.rpz.action.rpz-nxdomain]
+      name: RPZ NXDOMAIN/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.rpz.action.rpz-nxdomain"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 6494098654e34bc8919febb7820f22ce
+      key: unbound[num.answer.rcode.SERVFAIL]
+      name: SERVFAIL (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.rcode.SERVFAIL"]
+    - uuid: 039de519467b4673b8ecd522b50c2c41
+      key: unbound.rate[num.answer.rcode.SERVFAIL]
+      name: SERVFAIL/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.rcode.SERVFAIL"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: bc9d62f86e7e45ba9731d0515c3b3783
+      key: unbound[num.answer.rcode.NXDOMAIN]
+      name: NXDOMAIN (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.rcode.NXDOMAIN"]
+    - uuid: 1205e399d61d40ddb76569a812631e25
+      key: unbound.rate[num.answer.rcode.NXDOMAIN]
+      name: NXDOMAIN/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.rcode.NXDOMAIN"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 19cff2efa3d542908d74ccfd9971415c
+      key: unbound[num.answer.rcode.REFUSED]
+      name: REFUSED (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.rcode.REFUSED"]
+    - uuid: 95ebabe05c974a5eb0a5a3bdee5aa999
+      key: unbound.rate[num.answer.rcode.REFUSED]
+      name: REFUSED/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.rcode.REFUSED"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 122debc00f7b4bd1922a027ee03d94ee
+      key: unbound[num.answer.secure]
+      name: DNSSEC secure (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.secure"]
+    - uuid: 34e6c17d79304b119f36be73e8977e2b
+      key: unbound.rate[num.answer.secure]
+      name: DNSSEC secure/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.secure"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 573278d35b614c7b8dea2c1119775da7
+      key: unbound[num.answer.bogus]
+      name: DNSSEC bogus (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.bogus"]
+    - uuid: e283fb41b423440fba6f9a94a20d99d2
+      key: unbound.rate[num.answer.bogus]
+      name: DNSSEC bogus/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.answer.bogus"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: d0a4d784834a4414b279cc31328b7f06
+      key: unbound[total.num.queries_discard_timeout]
+      name: Descartes por timeout (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.queries_discard_timeout"]
+    - uuid: 72a4a43979fa4a4b962345d23ba47364
+      key: unbound.rate[total.num.queries_discard_timeout]
+      name: Descartes por timeout/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.queries_discard_timeout"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 7ad6290b5600406ca608a4301ac96eb2
+      key: unbound[total.num.queries_timed_out]
+      name: Consultas expiradas na fila (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.queries_timed_out"]
+    - uuid: 389fe1bfbf7c4d2889e638a8b142f259
+      key: unbound.rate[total.num.queries_timed_out]
+      name: Consultas expiradas na fila/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.queries_timed_out"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: ac2658373ecb47e2ba90922e8168e91c
+      key: unbound[total.requestlist.exceeded]
+      name: Requestlist exceeded (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.requestlist.exceeded"]
+    - uuid: 54c1a4a75c184dfd8180166238eb2193
+      key: unbound.rate[total.requestlist.exceeded]
+      name: Requestlist exceeded/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.requestlist.exceeded"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: fe0776f53dab4cc1861bdaaaffd95551
+      key: unbound[total.requestlist.overwritten]
+      name: Requestlist overwritten (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.requestlist.overwritten"]
+    - uuid: 5795115e80394a3bb9f42a4855bd5d62
+      key: unbound.rate[total.requestlist.overwritten]
+      name: Requestlist overwritten/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.requestlist.overwritten"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 4af240ac3bef49c1a68df2c85a07fb8d
+      key: unbound[unwanted.replies]
+      name: Respostas indesejadas (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["unwanted.replies"]
+    - uuid: 2bf3cb48ecdc45e395263e038db11ceb
+      key: unbound.rate[unwanted.replies]
+      name: Respostas indesejadas/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["unwanted.replies"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: d7e4e956a63d47b2968fabe950bd4641
+      key: unbound[unwanted.queries]
+      name: Consultas indesejadas (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["unwanted.queries"]
+    - uuid: a2e286fcb5484bc18a94192bd8a3af3c
+      key: unbound.rate[unwanted.queries]
+      name: Consultas indesejadas/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["unwanted.queries"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 39e1936fb9744abcae913cadb26af4ef
+      key: unbound[num.query.ipv6]
+      name: Consultas IPv6 (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.query.ipv6"]
+    - uuid: d71582f8a02443e99eba18bc7fc8a123
+      key: unbound.rate[num.query.ipv6]
+      name: Consultas IPv6/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.query.ipv6"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: e0383d757d104c0c911c14bd19bcbb83
+      key: unbound[num.query.tcp]
+      name: Consultas TCP (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.query.tcp"]
+    - uuid: 15ad63d5b608417e8e3d3f245bd72ebe
+      key: unbound.rate[num.query.tcp]
+      name: Consultas TCP/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["num.query.tcp"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: b5f815c9d06044b281f41188945f3442
+      key: unbound[total.num.expired]
+      name: Cache expirado (acumulado)
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.expired"]
+    - uuid: 7538f91f05be46609d2736860136205e
+      key: unbound.rate[total.num.expired]
+      name: Cache expirado/s
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.num.expired"]
+      - type: CHANGE_PER_SECOND
+        parameters:
+        - ''
+      value_type: FLOAT
+      units: '!q/s'
+    - uuid: 0647ac7558e348348bca7ad0b6143a77
+      key: unbound[mem.cache.message]
+      name: Message cache
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["mem.cache.message"]
+      units: B
+    - uuid: b0f863a50a23478699465b5ea3b92447
+      key: unbound[mem.cache.rrset]
+      name: RRset cache
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["mem.cache.rrset"]
+      units: B
+    - uuid: b4ac6ffa3d554790b662033ad6762cd8
+      key: unbound[mem.mod.validator]
+      name: Memoria validator
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["mem.mod.validator"]
+      units: B
+    - uuid: 3745a7d48b754850ababd16745ad9774
+      key: unbound[msg.cache.count]
+      name: Entradas Message cache
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["msg.cache.count"]
+    - uuid: 3702f79d3dc54b8c9b2b2db9df6d492b
+      key: unbound[rrset.cache.count]
+      name: Entradas RRset cache
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["rrset.cache.count"]
+    - uuid: a2474a26a9a040849701e1689e4e7615
+      key: unbound[infra.cache.count]
+      name: Infrastructure hosts
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["infra.cache.count"]
+    - uuid: ef21979443be4d1fa6d58b4ab4fa6ee1
+      key: unbound[key.cache.count]
+      name: Key cache
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["key.cache.count"]
+    - uuid: 9dfc63a8eea64f2f984f5434b1bd4c8b
+      key: unbound[total.requestlist.max]
+      name: Requestlist maxima
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.requestlist.max"]
+    - uuid: 84a7ee3c7ea74941b27948be080c3902
+      key: unbound[total.requestlist.current.all]
+      name: Requestlist atual
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.requestlist.current.all"]
+    - uuid: ed93da23a1f74de19a7b5a2d59156eb6
+      key: unbound[time.up]
+      name: Uptime Unbound
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["time.up"]
+      value_type: FLOAT
+      units: uptime
+    - uuid: 2a049437c57d4ae8b7289417040efb94
+      key: unbound[total.recursion.time.avg]
+      name: Latencia recursiva media acumulada
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.recursion.time.avg"]
+      - type: MULTIPLIER
+        parameters:
+        - '1000'
+      value_type: FLOAT
+      units: ms
+    - uuid: c81ef52745e745179b2f8481aa7121d6
+      key: unbound[total.recursion.time.median]
+      name: Latencia recursiva mediana acumulada
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["total.recursion.time.median"]
+      - type: MULTIPLIER
+        parameters:
+        - '1000'
+      value_type: FLOAT
+      units: ms
+    - uuid: 0dbc04846afe4debb3d4829e91ddac8e
+      key: unbound.cache.cumulative
+      name: Cache hit ratio acumulado
+      type: DEPENDENT
+      delay: '0'
+      value_type: FLOAT
+      units: '%'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.stats
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=JSON.parse(value); var q=s["total.num.queries"]; if(q<=0) throw "Sem consultas"; return 100*s["total.num.cachehits"]/q;
+        error_handler: DISCARD_VALUE
+    - uuid: e06afad01ba94aef9dcfb75bba002222
+      key: unbound.rpz.age
+      name: Idade do arquivo RPZ
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.rpz
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["age"]
+      units: s
+    - uuid: e43119f0fd39411a8801faf88d18df03
+      key: unbound.rpz.serial
+      name: Serial RPZ em disco
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.rpz
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["serial"]
+    - uuid: caa4b4b53fc94d429b5abe35cdfbd782
+      key: unbound.rpz.loaded
+      name: Serial RPZ carregado
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.rpz
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["loaded"]
+    - uuid: f245024150f94b81bd303def98aaac48
+      key: unbound.rpz.match
+      name: Serial RPZ coincide
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.rpz
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["match"]
+    - uuid: 4b015d385cea4aae99825a8beda71849
+      key: unbound.ntp.stratum
+      name: 'NTP: stratum'
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.ntp
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["stratum"]
+    - uuid: 11637c85b59246a6bcf97956a9ad0a27
+      key: unbound.ntp.valid
+      name: 'NTP: valid'
+      type: DEPENDENT
+      delay: '0'
+      history: 30d
+      trends: 365d
+      master_item:
+        key: unbound.v2.ntp
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $["valid"]
+    - uuid: 372e6c8b67004f81ba5223bff6b90454
+      key: unbound.v2.dns4
+      name: DNSSEC valido IPv4 local
+      delay: 1m
+      history: 30d
+      trends: 365d
+    - uuid: 41bb8b069c4f424980ff3138dc3c6d23
+      key: unbound.v2.dns6
+      name: DNSSEC valido IPv6 local
+      delay: 1m
+      history: 30d
+      trends: 365d
+    - uuid: 01a2335d296d4ae8a38e1fbef946ca01
+      key: unbound.v2.bogus
+      name: DNSSEC invalido rejeitado
+      delay: 1m
+      history: 30d
+      trends: 365d
+    - uuid: 7ac05037961848b3a96c94978ef6cd2e
+      key: unbound.v2.firewall
+      name: nftables ativo
+      delay: 1m
+      history: 30d
+      trends: 365d
+    - uuid: 443ec27f371846fab021aec6aea02c4e
+      key: proc.mem[unbound,,,,rss]
+      name: Unbound RSS
+      delay: 1m
+      units: B
+      history: 30d
+      trends: 365d
+    - uuid: 606f245c22c441ceb9314be0ed1b8d02
+      key: unbound.cache.interval
+      name: Cache hit ratio recente
+      type: CALCULATED
+      delay: 1m
+      value_type: FLOAT
+      units: '%'
+      params: 100*avg(//unbound.rate[total.num.cachehits],5m)/(avg(//unbound.rate[total.num.queries],5m)+0.000000001)
+      history: 30d
+      trends: 365d
+    - uuid: 9a0962747d0b4fc7b0fd63e5aab39e8a
+      key: unbound.servfail.percent
+      name: SERVFAIL percentual recente
+      type: CALCULATED
+      delay: 1m
+      value_type: FLOAT
+      units: '%'
+      params: 100*avg(//unbound.rate[num.answer.rcode.SERVFAIL],5m)/(avg(//unbound.rate[total.num.queries],5m)+0.000000001)
+      history: 30d
+      trends: 365d
+    description: Unbound 1.26.2 / Zabbix 6.0. Contadores brutos preservados; taxas em chaves distintas. Latencias acumuladas
+      desde o inicio do daemon.
+    macros:
+    - macro: '{$UNBOUND.CACHE.MIN}'
+      value: '80'
+    - macro: '{$UNBOUND.WARMUP}'
+      value: '3600'
+    - macro: '{$UNBOUND.SERVFAIL.MAX}'
+      value: '1'
+    - macro: '{$UNBOUND.LATENCY.MAX}'
+      value: '500'
+    - macro: '{$UNBOUND.RPZ.AGE.MAX}'
+      value: '93600'
+    - macro: '{$UNBOUND.RPZ.MIN}'
+      value: '1000'
+  graphs:
+  - uuid: 11bcd6d344fc4a76b5d2d2b3ae136484
+    name: Cache
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[total.num.cachehits]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[total.num.cachemiss]
+    type: STACKED
+  - uuid: 27f32dca12cd410cbc0d1a777dc85c40
+    name: Contador de Domínios Bloqueados
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: count_dominios_rpz
+  - uuid: 8548330494aa4914a9cf2c210fc93609
+    name: Queries
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[total.num.queries]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[total.num.cachemiss]
+  - uuid: 15c4e6673f444528a9e905b2b7b2b1dc
+    name: rpz-drop
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[num.rpz.action.rpz-nxdomain]
+  - uuid: 481421f4993f45f998453410ab66a42a
+    name: Status Cache
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.cache.cumulative
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.cache.interval
+  - uuid: cf3649747ab048c5b66c147f163995a4
+    name: Memoria Unbound
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[mem.cache.message]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[mem.cache.rrset]
+    - sortorder: '2'
+      color: 2774A4
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[mem.mod.validator]
+    - sortorder: '3'
+      color: A54FBA
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: proc.mem[unbound,,,,rss]
+  - uuid: 77c269b24b824f3a8c3c1c0810976213
+    name: Entradas de cache
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[msg.cache.count]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[rrset.cache.count]
+    - sortorder: '2'
+      color: 2774A4
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[infra.cache.count]
+    - sortorder: '3'
+      color: A54FBA
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[key.cache.count]
+  - uuid: 509da1ac57134f52b363ef5d5f5759c1
+    name: Latencia recursiva
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[total.recursion.time.avg]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[total.recursion.time.median]
+  - uuid: 9510ae2a5c3a4dd6be605a7aad76dd51
+    name: Erros DNS
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[num.answer.rcode.SERVFAIL]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[num.answer.rcode.REFUSED]
+    - sortorder: '2'
+      color: 2774A4
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[total.num.queries_discard_timeout]
+  - uuid: 6444f9c7612747df9a296689dafe846b
+    name: Requestlist
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[total.requestlist.current.all]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound[total.requestlist.max]
+  - uuid: 9e64f2d9c34f4b519390fe080b974ae2
+    name: Saturacao
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[total.requestlist.exceeded]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[total.requestlist.overwritten]
+  - uuid: 59434ddb59ed4516901349fb64bb0c7f
+    name: DNSSEC
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[num.answer.secure]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[num.answer.bogus]
+  - uuid: 54c9184eb9fb4aa09a18b5a58fa8f393
+    name: Transporte DNS
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[total.num.queries]
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[num.query.ipv6]
+    - sortorder: '2'
+      color: 2774A4
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.rate[num.query.tcp]
+  - uuid: df51553aa47a4a199d9a1b98e0983052
+    name: SERVFAIL percentual
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.servfail.percent
+  - uuid: 2f9cf84ea5c34f42badc92fabe9fa473
+    name: NTP stratum
+    graph_items:
+    - sortorder: '0'
+      color: 199C0D
+      calc_fnc: AVG
+      item:
+        host: Template Unbound-DNS
+        key: unbound.ntp.stratum
+  triggers:
+  - uuid: 4da95447423148a4871583210349e260
+    name: 'Unbound: coleta ausente'
+    expression: nodata(/Template Unbound-DNS/unbound.v2.stats,5m)=1
+    priority: HIGH
+  - uuid: 0c536084f0384b7aaeb10732eafcf986
+    name: 'Unbound: teste DNSSEC local IPv4 falhando'
+    expression: max(/Template Unbound-DNS/unbound.v2.dns4,3m)=0 and count(/Template Unbound-DNS/unbound.v2.dns4,3m)>=3
+    priority: HIGH
+  - uuid: 8f9bf7f48b6e4477952d39316212f454
+    name: 'Unbound: teste DNSSEC local IPv6 falhando'
+    expression: max(/Template Unbound-DNS/unbound.v2.dns6,3m)=0 and count(/Template Unbound-DNS/unbound.v2.dns6,3m)>=3
+    priority: HIGH
+  - uuid: ffe28f8b68474b3a833d759da30119b6
+    name: 'Unbound: DNSSEC invalido nao rejeitado'
+    expression: max(/Template Unbound-DNS/unbound.v2.bogus,3m)=0 and last(/Template Unbound-DNS/unbound.v2.dns4)=1
+    priority: HIGH
+  - uuid: 98168e545b284eb1a6bbdf9df4f07e8d
+    name: 'Unbound: cache hit ratio baixo'
+    expression: max(/Template Unbound-DNS/unbound.cache.interval,15m)<{$UNBOUND.CACHE.MIN} and last(/Template Unbound-DNS/unbound[time.up])>{$UNBOUND.WARMUP}
+      and avg(/Template Unbound-DNS/unbound.rate[total.num.queries],15m)>1
+    priority: WARNING
+  - uuid: d14e46cd86594caabae234ce43db29fa
+    name: 'Unbound: SERVFAIL elevado'
+    expression: min(/Template Unbound-DNS/unbound.servfail.percent,5m)>{$UNBOUND.SERVFAIL.MAX} and avg(/Template Unbound-DNS/unbound.rate[total.num.queries],5m)>1
+    priority: HIGH
+  - uuid: 050fb9dc665b405b820097b6bf8f0088
+    name: 'Unbound: Requestlist exceeded'
+    expression: max(/Template Unbound-DNS/unbound.rate[total.requestlist.exceeded],5m)>0
+    priority: HIGH
+  - uuid: a51f40c0e04540639cc3fb7340543cab
+    name: 'Unbound: Requestlist overwritten'
+    expression: max(/Template Unbound-DNS/unbound.rate[total.requestlist.overwritten],5m)>0
+    priority: WARNING
+  - uuid: 790f9da0cedd417e867cd9779386afa2
+    name: 'Unbound: Respostas indesejadas'
+    expression: max(/Template Unbound-DNS/unbound.rate[unwanted.replies],5m)>0
+    priority: WARNING
+  - uuid: ab7cfdd8e8f14a97a15adbbaecf436ac
+    name: 'Unbound: latencia recursiva acumulada elevada'
+    expression: min(/Template Unbound-DNS/unbound[total.recursion.time.avg],5m)>{$UNBOUND.LATENCY.MAX} and last(/Template
+      Unbound-DNS/unbound[time.up])>{$UNBOUND.WARMUP}
+    priority: WARNING
+  - uuid: 6f0846e121954100adcf2b276f9ce320
+    name: 'Unbound: reiniciado'
+    expression: change(/Template Unbound-DNS/unbound[time.up])<0
+    priority: INFO
+  - uuid: 61d395abc56b46c8891fdf0824ae07cf
+    name: 'RPZ: arquivo antigo (nao comprova falha de atualizacao)'
+    expression: last(/Template Unbound-DNS/unbound.rpz.age)>{$UNBOUND.RPZ.AGE.MAX}
+    priority: WARNING
+  - uuid: c50e91cf9d55464788f52f50415e3a99
+    name: 'RPZ: serial divergente'
+    expression: max(/Template Unbound-DNS/unbound.rpz.match,15m)=0
+    priority: HIGH
+  - uuid: c36d8dc7033842f8af83fa010002503e
+    name: 'RPZ: coleta ausente'
+    expression: nodata(/Template Unbound-DNS/unbound.v2.rpz,15m)=1
+    priority: HIGH
+  - uuid: fa3f43278b8e4ad392c14f156989e52a
+    name: 'RPZ: quantidade insuficiente'
+    expression: last(/Template Unbound-DNS/count_dominios_rpz)<{$UNBOUND.RPZ.MIN}
+    priority: HIGH
+  - uuid: fbc9cd6eba244d6fac636ab42d639ab9
+    name: 'RPZ: reducao superior a 20%'
+    expression: last(/Template Unbound-DNS/count_dominios_rpz)<0.8*last(/Template Unbound-DNS/count_dominios_rpz,#2)
+    priority: WARNING
+  - uuid: 79f18c6655ed40ab86a46ee3299b545b
+    name: 'NTP: daemon sem referencia valida'
+    expression: max(/Template Unbound-DNS/unbound.ntp.valid,5m)=0
+    priority: WARNING
+  - uuid: 34b848fe239b45c3ae0a51e31dd8f699
+    name: 'nftables: servico inativo'
+    expression: max(/Template Unbound-DNS/unbound.v2.firewall,3m)=0
+    priority: HIGH
