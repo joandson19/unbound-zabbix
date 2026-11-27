@@ -77,7 +77,7 @@ O adaptador separado deploy/proxmox.sh é apenas conveniência. No host com o re
 
 Execute runuser -u zabbix -- /usr/local/libexec/zabbix-unbound-v2.py stats e zabbix_agentd -t unbound.v2.stats. Confira Include, permissões do controle, dependências e logs. Não conceda sudo amplo nem reinicie o Unbound para corrigir coleta. NTP e firewall dependem dos serviços presentes; as verificações locais não substituem testes pela rede de clientes.
 
-[Indicadores](docs/METRICAS.md) · [Histórico](CHANGELOG.md)
+[Indicadores](docs/METRICAS.md) · [Alertas e ajuste de thresholds](docs/ALERTAS.md) · [Histórico](CHANGELOG.md)
 
 Referências: [Zabbix 6.0 UserParameters](https://www.zabbix.com/documentation/6.0/en/manual/config/items/userparameters), [Unbound](https://unbound.docs.nlnetlabs.nl/), [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/).
 
