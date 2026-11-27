@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 2.1.1
+- Corrige a importação no Zabbix 6.0: remove DISCARD_VALUE das duas etapas JavaScript e retorna null quando não há consultas válidas.
+- Correção exclusiva do template; agentes 2.1.0 permanecem compatíveis.
+
 ## 2.1.0
 - Núcleo independente de hipervisor; Proxmox movido para adaptador opcional.
 - Modos explícitos manual e systemd, UserParameters independentes e configuração JSON local.
