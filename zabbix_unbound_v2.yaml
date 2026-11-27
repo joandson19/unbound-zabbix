@@ -25,8 +25,7 @@ zabbix_export:
       preprocessing:
       - type: JAVASCRIPT
         parameters:
-        - var s=JSON.parse(value); var q=s["total.num.queries"]; if(q<=0) throw "Sem consultas"; return Math.floor(100*s["total.num.cachehits"]/q);
-        error_handler: DISCARD_VALUE
+        - var s=JSON.parse(value); var q=s["total.num.queries"]; if(!isFinite(q)||q<=0) return null; return Math.floor(100*s["total.num.cachehits"]/q);
     - uuid: 1788179c19684547a183450f9018a9d6
       key: count_dominios_rpz
       name: Registros CNAME de bloqueio RPZ
@@ -847,8 +846,7 @@ zabbix_export:
       preprocessing:
       - type: JAVASCRIPT
         parameters:
-        - var s=JSON.parse(value); var q=s["total.num.queries"]; if(q<=0) throw "Sem consultas"; return 100*s["total.num.cachehits"]/q;
-        error_handler: DISCARD_VALUE
+        - var s=JSON.parse(value); var q=s["total.num.queries"]; if(!isFinite(q)||q<=0) return null; return 100*s["total.num.cachehits"]/q;
     - uuid: e06afad01ba94aef9dcfb75bba002222
       key: unbound.rpz.age
       name: Idade do arquivo RPZ
