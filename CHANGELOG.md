@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Documentação (2.1.1)
+- Guia de alertas com seis macros, 18 triggers e ajuste de thresholds; nenhuma mudança no template ou coletor.
+
 ## 2.1.1
 - Corrige a importação no Zabbix 6.0: remove DISCARD_VALUE das duas etapas JavaScript e retorna null quando não há consultas válidas.
 - Correção exclusiva do template; agentes 2.1.0 permanecem compatíveis.
