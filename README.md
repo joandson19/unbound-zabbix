@@ -1,127 +1,84 @@
 # Unbound-Zabbix
 
-Monitoramento avançado do Unbound com Zabbix. Versão 2.0.0: publicação inicial, homologação em produção pendente.
+Monitoramento do Unbound por Zabbix, independente do hipervisor. Versão 2.1.0.
 
-## Requisitos
+## Arquitetura e requisitos
 
-Debian 13, Unbound 1.26.2, Zabbix Server 6.0 e agente clássico 7.0 (ambiente alvo), Python 3, bind9-dnsutils, NTPsec e nftables. O coletor pressupõe a zona RPZ local rpz. em /etc/unbound/rpz/rpz.zone, com CNAME de bloqueio. Não requer bibliotecas Python externas.
+O núcleo é um coletor Python 3, UserParameters e um template Zabbix 6.0. Não depende de Proxmox, Docker, Kubernetes ou systemd. A instalação automatizada usa caminhos Debian e agente clássico; para outras distribuições ou Agent 2, use os arquivos diretamente e ajuste os caminhos conforme o agente. O coletor precisa conseguir executar unbound-control stats_noreset e dig como usuário do agente. RPZ, NTP e firewall são verificações condicionais à infraestrutura; desabilite itens e triggers não aplicáveis no Zabbix (não interprete ausência como zero).
 
-## 1. Preparação
+## Instalação padrão (Linux físico, VM ou LXC)
 
-Exporte o template atual no Zabbix (Configuração → Templates → Exportar). Não desvincule os hosts. No próprio servidor DNS, verifique:
+Dentro do sistema que executa o agente, como root, com git, Python 3, Unbound, zabbix-agent e dig instalados:
 
 ```bash
-unbound-checkconf
-unbound-control status
+git clone https://github.com/joandson19/unbound-zabbix.git /opt/unbound-zabbix
+cd /opt/unbound-zabbix
 runuser -u zabbix -- /usr/sbin/unbound-control stats_noreset
-runuser -u zabbix -- /usr/sbin/unbound-control list_auth_zones
-runuser -u zabbix -- test -r /etc/unbound/rpz/rpz.zone
-runuser -u zabbix -- ntpq -c rv
 grep -E '^Include=' /etc/zabbix/zabbix_agentd.conf
+bash install.sh --systemd
 ```
 
-O Include deve abranger /etc/zabbix/zabbix_agentd.conf.d/*.conf. Resolva eventuais erros antes de instalar; não conceda sudo amplo nem exponha o controle Unbound na rede. Instale somente dependências ausentes.
+Revise os scripts antes de executar. O Include deve abranger /etc/zabbix/zabbix_agentd.conf.d/*.conf. O modo --systemd reinicia somente o agente, nunca o Unbound. Sem systemd, use bash install.sh --manual e recarregue o agente pelo seu supervisor ou zabbix_agentd -R userparameter_reload. O instalador valida a coleta principal, guarda backup e tenta restaurar os arquivos em falha. Não concede privilégios novos.
 
-## 2. Instalação via Proxmox
+## Configuração local opcional
 
-No host, como root, com git instalado:
+Crie /etc/unbound-zabbix.json, propriedade root e legível pelo agente. Exemplo de conteúdo (valores padrão):
 
-```bash
-git clone https://github.com/joandson19/unbound-zabbix.git /opt/unbound-zabbix
-cd /opt/unbound-zabbix
-git log -1 --oneline
-pct list
+```json
+{
+  "control_command": ["unbound-control"],
+  "rpz_file": "/etc/unbound/rpz/rpz.zone",
+  "rpz_zone": "rpz.",
+  "dns4": "127.0.0.1",
+  "dns6": "::1"
+}
 ```
 
-Revise o código antes de executá-lo como root. Selecione o ID do primeiro LXC. Exemplo (substitua 201 pelo ID real):
+control_command é um vetor de argumentos, sem shell. Ajuste caminhos e destinos ao ambiente, sem expor a interface administrativa do Unbound à internet. A configuração local não é sobrescrita por atualizações.
 
-```bash
-bash install.sh 201
-```
+## Docker e ambientes sem systemd
 
-Após validar o primeiro servidor, repita com o segundo ID. O instalador transfere arquivos, cria backups, testa a coleta como zabbix e reinicia apenas o agente. Não modifica Unbound, RPZ, firewall ou NTP.
+Consulte [Implantação em containers](docs/CONTAINERS.md). Use o coletor e o arquivo userparameters.conf diretamente na imagem do agente, em vez de instalar no host Docker. O agente precisa acessar o controle do Unbound e os arquivos necessários; localhost aponta para o próprio namespace. Não há imagem Docker universal publicada.
 
-## 3. Instalação direta
+## Importação no Zabbix
 
-No próprio DNS, como root:
+Exporte o template antigo antes de importar [zabbix_unbound_v2.yaml](zabbix_unbound_v2.yaml). Em Configuração → Templates → Importar, marque Criar novos e Atualizar existentes, deixe Excluir ausentes desmarcado. Preserve o vínculo dos hosts. UUIDs e chaves do template 2.0 são mantidos.
 
-```bash
-git clone https://github.com/joandson19/unbound-zabbix.git /opt/unbound-zabbix
-cd /opt/unbound-zabbix
-bash install.sh
-```
+Confira Monitoramento → Dados recentes. As taxas exigem duas amostras. Mantenha o template Linux ou de containers para recursos gerais. Desabilite as verificações e triggers de NTP, RPZ, IPv6 ou nftables quando não se aplicarem.
 
-## 4. Importação do template
+## Atualização
 
-Baixe [zabbix_unbound_v2.yaml](zabbix_unbound_v2.yaml). No Zabbix 6.0:
-
-1. Configuração → Templates → Importar.
-2. Selecione o YAML.
-3. Marque Criar novos e Atualizar existentes.
-4. Desmarque Excluir ausentes em todas as categorias.
-5. Confira a prévia e importe. O nome técnico e UUID originais foram preservados.
-6. Em Monitoramento → Dados recentes, filtre os hosts e confirme os valores.
-
-As taxas precisam de duas amostras. Os itens calculados usam janela de cinco minutos. Mantenha o template Linux para CPU, RAM, swap e disco.
-
-## 5. Verificação
-
-No DNS:
-
-```bash
-systemctl is-active zabbix-agent unbound
-cat /var/lib/unbound-zabbix/VERSION
-for k in stats rpz ntp dns4 dns6 bogus firewall; do
-  runuser -u zabbix -- zabbix_agentd -t "unbound.v2.$k"
-done
-```
-
-No servidor Zabbix, se zabbix_get estiver instalado e consultas passivas forem permitidas:
-
-```bash
-zabbix_get -s ENDERECO_DO_DNS -k unbound.v2.stats
-```
-
-Substitua ENDERECO_DO_DNS pelo IP real e respeite a configuração TLS existente. Confira Dados recentes e os gráficos.
-
-## 6. Atualização
-
-No host que contém o clone Git:
+Dentro do sistema onde o projeto foi clonado:
 
 ```bash
 cd /opt/unbound-zabbix
 git fetch origin
-git log HEAD..origin/main --oneline
 git diff HEAD..origin/main
-bash update.sh 201
+bash update.sh --systemd
 ```
 
-Substitua 201 pelo CT real; em instalação direta use bash update.sh sem argumentos. O atualizador exige árvore Git limpa, executa pull --ff-only e reaplica o instalador com backup. Revise o código novo antes de executar. Valide um servidor antes de atualizar o outro. Quando o YAML mudar, reimporte-o manualmente no Zabbix. Não há atualização automática em segundo plano.
+Para ambiente sem systemd, use bash update.sh --manual e recarregue o agente. O atualizador exige árvore limpa e usa git pull --ff-only. Para Docker imutável, atualize o código fonte da imagem e reconstrua/reimplante pelo fluxo do seu projeto. Valide uma instância antes de atualizar as demais. Reimporte o YAML somente quando houver mudanças nele.
 
-## 7. Rollback
+## Rollback
 
-Guarde o caminho /root/zabbix-unbound-v2-backup.XXXXXX informado por cada instalação, dentro do DNS. No Proxmox:
+Use o caminho de backup informado pelo instalador, dentro do DNS:
 
 ```bash
-pct push 201 rollback.sh /root/unbound-zabbix-rollback.sh
-pct exec 201 -- bash /root/unbound-zabbix-rollback.sh /root/zabbix-unbound-v2-backup.XXXXXX
+bash rollback.sh /root/zabbix-unbound-v2-backup.XXXXXX --systemd
 ```
 
-Substitua o CT e caminho pelos valores reais. Em instalação direta, use bash rollback.sh CAMINHO_DO_BACKUP. O rollback restaura apenas arquivos gerenciados e reinicia o agente. Para reverter o template, reimporte o export antigo e desabilite os novos itens manualmente; não exclua histórico inadvertidamente.
+Substitua o caminho pelo real. Sem systemd, use --manual e recarregue o agente. Para Docker, restaure a imagem/configuração anterior. Para reverter o template, reimporte o export antigo e desabilite novos itens sem apagar histórico inadvertidamente.
 
-## 8. Métricas e diagnóstico
+## Proxmox opcional
 
-Consulte [Métricas](docs/METRICAS.md) e [Histórico de versões](CHANGELOG.md).
+O adaptador separado deploy/proxmox.sh é apenas conveniência. No host com o repositório clonado, execute bash deploy/proxmox.sh CTID (substitua CTID pelo ID real). Para atualizar, git pull --ff-only e execute novamente o adaptador. O núcleo não detecta nem usa pct.
 
-- ZBX_NOTSUPPORTED: confira Include, dependências e acesso ao socket como zabbix.
-- Dados ausentes: confira interface, TLS, Server e logs do agente.
-- RPZ: confira caminho, SOA, formato e serial carregado.
-- NTP: use ntpq -pn e ntpq -c rv; LXC compartilha o relógio do host.
-- Falha de instalação: journalctl -u zabbix-agent -n 50; use o backup indicado. Não reinicie o Unbound para corrigir coleta.
+## Diagnóstico
 
-## Referências oficiais
+Execute runuser -u zabbix -- /usr/local/libexec/zabbix-unbound-v2.py stats e zabbix_agentd -t unbound.v2.stats. Confira Include, permissões do controle, dependências e logs. Não conceda sudo amplo nem reinicie o Unbound para corrigir coleta. NTP e firewall dependem dos serviços presentes; as verificações locais não substituem testes pela rede de clientes.
 
-- https://unbound.docs.nlnetlabs.nl/
-- https://www.zabbix.com/documentation/6.0/en/manual/config/items/itemtypes/dependent_items
-- https://www.zabbix.com/documentation/6.0/en/manual/config/items/preprocessing
-- https://pve.proxmox.com/pve-docs/pct.1.html
+[Indicadores](docs/METRICAS.md) · [Histórico](CHANGELOG.md)
+
+Referências: [Zabbix 6.0 UserParameters](https://www.zabbix.com/documentation/6.0/en/manual/config/items/userparameters), [Unbound](https://unbound.docs.nlnetlabs.nl/), [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/).
+
+A instalação e os cenários Docker ainda precisam de homologação real.
