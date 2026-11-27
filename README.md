@@ -1,12 +1,12 @@
 # Unbound-Zabbix
 
-Monitoramento do Unbound por Zabbix, independente do hipervisor. Versão 2.1.0.
+Monitoramento do Unbound por Zabbix, Versão 2.1.0.
 
 ## Arquitetura e requisitos
 
-O núcleo é um coletor Python 3, UserParameters e um template Zabbix 6.0. Não depende de Proxmox, Docker, Kubernetes ou systemd. A instalação automatizada usa caminhos Debian e agente clássico; para outras distribuições ou Agent 2, use os arquivos diretamente e ajuste os caminhos conforme o agente. O coletor precisa conseguir executar unbound-control stats_noreset e dig como usuário do agente. RPZ, NTP e firewall são verificações condicionais à infraestrutura; desabilite itens e triggers não aplicáveis no Zabbix (não interprete ausência como zero).
+O núcleo é um coletor Python 3, UserParameters e um template Zabbix 6.0. A instalação automatizada usa caminhos Debian e agente clássico; para outras distribuições ou Agent 2, use os arquivos diretamente e ajuste os caminhos conforme o agente. O coletor precisa conseguir executar unbound-control stats_noreset e dig como usuário do agente. RPZ, NTP e firewall são verificações condicionais à infraestrutura; desabilite itens e triggers não aplicáveis no Zabbix (não interprete ausência como zero).
 
-## Instalação padrão (Linux físico, VM ou LXC)
+## Instalação padrão
 
 Dentro do sistema que executa o agente, como root, com git, Python 3, Unbound, zabbix-agent e dig instalados:
 
