@@ -18,3 +18,5 @@
 Compare janelas equivalentes de tráfego. Monitore RAM disponível e swap pelo template Linux e hipervisor. Ajuste macros de alertas conforme histórico. Os testes DNSSEC usam loopback e não comprovam conectividade pela rede de assinantes.
 
 O item mestre utiliza stats_noreset uma vez por minuto. RPZ, NTP e testes funcionais têm coletas separadas. Formatos alternativos de RPZ exigem adaptar o coletor. A idade da RPZ não representa necessariamente a última execução bem-sucedida do cron.
+
+Consulte [Alertas e ajuste de thresholds](ALERTAS.md) para macros, triggers e personalização por host ou template.
